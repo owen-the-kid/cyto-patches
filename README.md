@@ -18,13 +18,10 @@ World 4, the two extra story memories, and removal of the dead ad / Facebook bit
 
 ## Build
 
-```powershell
-.\\reseam.exe bundle keygen --out "$HOME\\.reseam\\bundle-signing.key"  # once
-.\\gradlew.bat bundle                                               # -> build/reseam/cyto-patches.reseam
+```bash
+reseam bundle keygen --out ~/.reseam/bundle-signing.key   # once
+./gradlew bundle                                           # -> build/reseam/cyto-patches.reseam
 ```
-
-If your downloaded file is still named `reseam-windows-x64.exe`, you can keep that name;
-the Windows Gradle wrapper detects it automatically.
 
 ## Use
 
@@ -40,17 +37,30 @@ Or add the bundle in Reseam Manager and pick the folders on the phone.
 
 ## Patches
 
-| Patch | On by default | What it does |
+<!-- patches:start -->
+<!-- patches:end -->
+
+The list above is generated from the built bundle on every release. These patches are **off by default** because they
+need a folder you choose: *HD textures*, *WAV audio* and *World 4*.
+
+## Automation
+
+| Workflow | Runs on | Does |
 |---|---|---|
-| Modern Android support | yes | `targetSdk` 34, removes the Android 4.3 install cap, `exported` flags, immutable `PendingIntent`s, stores `resources.arsc` uncompressed |
-| Remove dead ad and analytics SDKs | yes | Chartboost, Flurry and Facebook event logging become no-ops |
-| Fix purchase crashes | yes | The game's purchase callbacks never linked to the native library (wrong class name). Fixed, and the dead Play billing setup is disabled. Purchases still do not work |
-| Use the whole screen | yes | Sticky immersive mode and drawing into display cutouts |
-| Story memories 4 and 5 | yes | Last two story slots become real memories at 240 / 340 fragments; thresholds become 15 / 80 / 140 / 240 / 340 |
-| Hide New World and Facebook cards | yes | Removes the Coming Soon card, the Join Cyto on Facebook card and the level-21 Facebook popup |
-| HD textures | no | `sd` -> `hd` at 2x scale. Needs the `hd` folder |
-| WAV audio | no | `m4a` -> `wav`, stored uncompressed. Needs the `wav` folder |
-| World 4 | no | Adds the fourth world to `Levels.plist` and installs your level files. Option: fragments needed (default 140) |
+| `ci` | pull requests, pushes to branches other than `main` | builds and signs the bundle with a throwaway key, checks every patch is in it, uploads it as an artifact |
+| `release` | push to `main` that changes patch code, **Run workflow** button, or a pushed `v*` tag | builds with your real key, tags the next version, publishes the release and `patches.json`, refreshes the patch list above |
+
+**One-time setup**
+
+1. Create the GitHub repository and push this project to it.
+2. Create the signing key and upload it as a secret (needs the `gh` CLI): `scripts/setup-signing.sh`, or on Windows
+   `.\scripts\setup-signing.ps1`. Back the key file up.
+3. Push to `main`. Version `v1.0.0` is tagged and released automatically; every later push that changes
+   `apps/`, `manifest.toml`, `settings.gradle.kts` or `gradle/` releases the next patch version.
+
+Other ways to release: Actions > release > Run workflow and pick patch, minor or major, or push a tag yourself
+(`git tag v1.2.0 && git push origin v1.2.0`). Add `[skip release]` to a commit message to push to `main` without
+releasing. Dependabot keeps the pinned action versions current; the Reseam plugin version is bumped by hand.
 
 ## Native edits
 

@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # Keeps the pinned action versions current. The Reseam plugin version is deliberately not auto-updated:
+  # it has to match the CLI and the patch API, so bump it by hand (see "When Reseam updates" in the Reseam docs).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

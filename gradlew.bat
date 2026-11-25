@@ -34,11 +34,6 @@ set APP_HOME=%DIRNAME%
 
 @rem Resolve any "." and ".." in APP_HOME to make it shorter.
 for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi
-@rem Use a Reseam CLI placed in the project root, without requiring PATH.
-if not defined RESEAM_BIN (
-    if exist "%APP_HOME%reseam.exe" set "RESEAM_BIN=%APP_HOME%reseam.exe"
-    if not defined RESEAM_BIN if exist "%APP_HOME%reseam-windows-x64.exe" set "RESEAM_BIN=%APP_HOME%reseam-windows-x64.exe"
-)
 
 @rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
 set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m"

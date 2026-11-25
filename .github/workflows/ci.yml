@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-reseam
+
+      # CI never sees the real signing key. A throwaway key proves the bundle builds and signs.
+      - name: Build the bundle
+        env:
+          RESEAM_BUNDLE_KEY: ${{ runner.temp }}/ci-signing.key
+        run: |
+          "$RESEAM_BIN" bundle keygen --out "$RESEAM_BUNDLE_KEY"
+          ./gradlew bundle --no-daemon
+
+      - name: Check the patches are all in the bundle
+        run: |
+          "$RESEAM_BIN" bundle list --json build/reseam/*.reseam > build/patch-list.json
+          node .github/scripts/check-patches.mjs build/patch-list.json
+
+      - name: Check the README patch list is generated cleanly
+        run: |
+          cp README.md build/README.check.md
+          node .github/scripts/patch-list.mjs build/patch-list.json build/README.check.md
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cyto-patches-ci
+          path: build/reseam/*.reseam
+          retention-days: 14

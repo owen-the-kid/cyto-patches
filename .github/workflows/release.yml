@@ -1,18 +1,40 @@
 name: release
 
+# Releases happen three ways:
+#   - push to main with changed patch code: the next patch version is tagged and published automatically
+#   - Actions > release > Run workflow: pick patch, minor or major
+#   - push a tag by hand (git tag v1.2.0 && git push origin v1.2.0)
+# Put [skip release] in a commit message to push to main without releasing.
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ['v*']
+    branches: [main, master]
+    paths:
+      - 'apps/**'
+      - 'manifest.toml'
+      - 'settings.gradle.kts'
+      - 'gradle/**'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
+    if: ${{ !contains(github.event.head_commit.message, '[skip release]') }}
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
     env:
-      RESEAM_BIN: ${{ github.workspace }}/engine/reseam
       RESEAM_BUNDLE_KEY: ${{ github.workspace }}/bundle-signing.key
       RELEASE_TOKEN: ${{ github.token }}
     steps:
@@ -21,35 +43,69 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 17
+      - uses: ./.github/actions/setup-reseam
 
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Install the Reseam CLI and signing key
+      - name: Check the signing key secret
+        env:
+          KEY_B64: ${{ secrets.BUNDLE_SIGNING_KEY_B64 }}
         run: |
-          mkdir -p engine
-          version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
-          curl -fsSL -o engine/reseam https://cdn.reseam.app/engine/v$version/reseam-linux-x64
-          chmod +x engine/reseam
-          echo "${{ secrets.BUNDLE_SIGNING_KEY_B64 }}" | base64 -d > bundle-signing.key
+          if [ -z "$KEY_B64" ]; then
+            echo "::error title=Missing secret::Add the repository secret BUNDLE_SIGNING_KEY_B64. Run scripts/setup-signing.sh (or .ps1 on Windows) once to create and upload a key."
+            exit 1
+          fi
+          printf '%s' "$KEY_B64" | base64 -d > "$RESEAM_BUNDLE_KEY"
+          test -s "$RESEAM_BUNDLE_KEY" || { echo "::error::BUNDLE_SIGNING_KEY_B64 is not valid base64"; exit 1; }
+
+      - name: Work out the version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            tag="$GITHUB_REF_NAME"
+            echo "NEW_TAG=false" >> "$GITHUB_ENV"
+          else
+            tag=$(.github/scripts/next-tag.sh "${BUMP:-patch}")
+            echo "NEW_TAG=true" >> "$GITHUB_ENV"
+          fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "Releasing $tag"
 
       - name: Build the bundle
-        run: ./gradlew bundle -PreleaseTag=$GITHUB_REF_NAME --no-daemon
+        run: ./gradlew bundle -PreleaseTag="$TAG" --no-daemon
+
+      - name: Check the patches are all in the bundle
+        run: |
+          "$RESEAM_BIN" bundle list --json build/reseam/*.reseam > build/patch-list.json
+          node .github/scripts/check-patches.mjs build/patch-list.json
+
+      # Tag only after the build worked, so a failed build never leaves a stray tag behind.
+      - name: Create the tag
+        if: env.NEW_TAG == 'true'
+        run: |
+          git tag "$TAG"
+          git push origin "$TAG"
 
       - name: Publish the release
-        run: engine/reseam release patches build/reseam/*.reseam --tag $GITHUB_REF_NAME
+        run: '"$RESEAM_BIN" release patches build/reseam/*.reseam --tag "$TAG"'
 
+      - name: Summary
+        run: |
+          {
+            echo "### Released $TAG"
+            echo
+            echo "${{ github.server_url }}/${{ github.repository }}/releases/tag/$TAG"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The README patch list is generated. A protected branch may refuse the push; that must not fail the release.
       - name: Update the patch list in the README
+        continue-on-error: true
         env:
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          engine/reseam bundle list --json build/reseam/*.reseam > build/patch-list.json
-          git checkout "$BRANCH"
+          git fetch origin "$BRANCH"
+          git checkout -B "$BRANCH" "origin/$BRANCH"
           node .github/scripts/patch-list.mjs build/patch-list.json README.md
           git diff --quiet README.md && exit 0
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "docs: update the patch list for $GITHUB_REF_NAME" README.md
+            commit -m "docs: update the patch list for $TAG [skip release]" README.md
           git push origin "$BRANCH"

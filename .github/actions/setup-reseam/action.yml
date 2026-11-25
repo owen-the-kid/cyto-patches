@@ -1,0 +1,27 @@
+name: Set up Reseam
+description: Java 17, Gradle, and the Reseam CLI that matches the plugin version in settings.gradle.kts
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 17
+
+    - uses: gradle/actions/setup-gradle@v6
+
+    - name: Install the Reseam CLI
+      shell: bash
+      run: |
+        chmod +x gradlew
+        version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
+        if [ -z "$version" ]; then
+          echo "::error::Could not read the Reseam plugin version from settings.gradle.kts"
+          exit 1
+        fi
+        mkdir -p engine
+        curl -fsSL --retry 3 -o engine/reseam "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
+        chmod +x engine/reseam
+        echo "RESEAM_BIN=$GITHUB_WORKSPACE/engine/reseam" >> "$GITHUB_ENV"
+        echo "Installed Reseam CLI v$version"
