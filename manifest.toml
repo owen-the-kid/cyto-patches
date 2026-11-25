@@ -1,0 +1,5 @@
+[bundle]
+name = "cyto-patches"
+author = "Owen"
+description = "Modern Android, HD art, WAV audio, World 4 and story fixes for Cyto's Puzzle Adventure"
+format_version = 1

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_compat">Modern Android support</string>
+    <string name="android_compat_description">Targets Android 14 and newer, lifts the Android 4.3 install cap, and fixes launch and notification crashes on current Android.</string>
+
+    <string name="dead_sdks">Remove dead ad and analytics SDKs</string>
+    <string name="dead_sdks_description">Turns off Chartboost, Flurry and Facebook event logging. Their servers no longer exist and they can crash the game between levels.</string>
+
+    <string name="fix_purchases">Fix purchase crashes</string>
+    <string name="fix_purchases_description">Stops the game crashing when it shows a purchase prompt, and disables the defunct Google Play billing setup. Purchases still do not work.</string>
+
+    <string name="fullscreen">Use the whole screen</string>
+    <string name="fullscreen_description">Hides the system bars with sticky immersive mode and draws into the notch or camera cutout.</string>
+
+    <string name="hd_textures">HD textures</string>
+    <string name="hd_textures_description">Loads the 2x hd folder instead of sd, at 2x scale. Needs the hd folder from your Cyto assets.</string>
+    <string name="hd_folder">HD folder</string>
+    <string name="hd_folder_description">The hd folder with the 2x textures (it contains cyto.png).</string>
+
+    <string name="wav_audio">WAV audio</string>
+    <string name="wav_audio_description">Loads the wav folder instead of m4a. Needs the wav folder from your Cyto assets.</string>
+    <string name="wav_folder">WAV folder</string>
+    <string name="wav_folder_description">The wav folder with the sound files (it contains Bonus1.wav).</string>
+
+    <string name="world_4">World 4</string>
+    <string name="world_4_description">Adds the fourth world, replacing the Coming Soon card, and installs your pack 4 level files.</string>
+    <string name="levels_folder">Pack 4 levels folder</string>
+    <string name="levels_folder_description">The folder with the level_4_*.plist files.</string>
+    <string name="unlock_fragments">Memory fragments to unlock World 4</string>
+    <string name="unlock_fragments_description">How many memory fragments are needed to unlock the fourth world.</string>
+
+    <string name="story_memories">Story memories 4 and 5</string>
+    <string name="story_memories_description">Turns the last two story slots into real memories that unlock at 240 and 340 memory fragments, with the original text. Memories now unlock at 15, 80, 140, 240 and 340.</string>
+
+    <string name="hide_cards">Hide New World and Facebook cards</string>
+    <string name="hide_cards_description">Removes the Coming Soon world card, the Join Cyto on Facebook card, and the Facebook popup after level 21.</string>
+</resources>
