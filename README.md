@@ -38,6 +38,21 @@ Or add the bundle in Reseam Manager and pick the folders on the phone.
 ## Patches
 
 <!-- patches:start -->
+
+### `com.room8.Cyto`
+
+| Patch | What it does |
+|---|---|
+| Fix purchase crashes | Stops the game crashing when it shows a purchase prompt, and disables the defunct Google Play billing setup. Purchases still do not work. |
+| HD textures | Loads the 2x hd folder instead of sd, at 2x scale. Needs the hd folder from your Cyto assets. |
+| Hide New World and Facebook cards | Removes the Coming Soon world card, the Join Cyto on Facebook card, and the Facebook popup after level 21. |
+| Modern Android support | Targets Android 14 and newer, lifts the Android 4.3 install cap, and fixes launch and notification crashes on current Android. |
+| Remove dead ad and analytics SDKs | Turns off Chartboost, Flurry and Facebook event logging. Their servers no longer exist and they can crash the game between levels. |
+| Story memories 4 and 5 | Turns the last two story slots into real memories that unlock at 240 and 340 memory fragments, with the original text. Memories now unlock at 15, 80, 140, 240 and 340. |
+| Use the whole screen | Hides the system bars with sticky immersive mode and draws into the notch or camera cutout. |
+| WAV audio | Loads the wav folder instead of m4a. Needs the wav folder from your Cyto assets. |
+| World 4 | Adds the fourth world, replacing the Coming Soon card, and installs your pack 4 level files. |
+
 <!-- patches:end -->
 
 The list above is generated from the built bundle on every release. These patches are **off by default** because they
