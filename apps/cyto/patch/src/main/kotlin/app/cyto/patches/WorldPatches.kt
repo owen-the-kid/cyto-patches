@@ -2,43 +2,8 @@ package app.cyto.patches
 
 import app.reseam.patch.patch
 
-private const val LEVELS_PLIST = "assets/Levels.plist"
 private const val STORY_PLIST = "assets/story.plist"
 private const val STORY_IPHONE_PLIST = "assets/story-iphone.plist"
-private const val LEVEL_FILE = """level_4_\d+\.plist"""
-
-val world4 = patch(CytoPatchStrings.world4) {
-    description(CytoPatchStrings.world4Description)
-    compatibleWith(CYTO)
-    enabledByDefault(false)
-
-    val folder = pathOption(
-        "levelsFolder",
-        title = CytoPatchStrings.levelsFolder,
-        description = CytoPatchStrings.levelsFolderDescription,
-        required = true,
-    )
-    val unlock = intOption(
-        "unlockFragments",
-        title = CytoPatchStrings.unlockFragments,
-        description = CytoPatchStrings.unlockFragmentsDescription,
-        default = 140,
-    )
-
-    execute {
-        val dir = options[folder]
-        val names = dir.listContents().filter { Regex(LEVEL_FILE).matches(it) }
-        check(names.isNotEmpty()) { "The chosen folder has no level_4_*.plist files." }
-        for (name in names) {
-            files.write("assets/Levels/iPad/4/$name", dir.readFile(name) ?: error("could not read $name"))
-        }
-
-        // The pack menu is built from Levels.plist; a world missing there is shown as "Coming Soon".
-        val levels = (files.read(LEVELS_PLIST) ?: error("$LEVELS_PLIST not found")).toString(Charsets.UTF_8)
-        files.write(LEVELS_PLIST, addWorld4(levels, options[unlock]).toByteArray(Charsets.UTF_8))
-        log.info("Added World 4 with ${names.size} level files")
-    }
-}
 
 val storyMemories = patch(CytoPatchStrings.storyMemories) {
     description(CytoPatchStrings.storyMemoriesDescription)

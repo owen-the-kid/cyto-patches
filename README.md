@@ -11,9 +11,9 @@ World 4, the two extra story memories, and removal of the dead ad / Facebook bit
 ## What you need
 
 - The **original Cyto APK** (`com.room8.Cyto`). A decompiler export is not an APK.
-- Your Cyto asset folders, used by the opt-in patches: `hd/`, `wav/` and the pack-4 level folder (`level_4_*.plist`).
-  Nothing from the game is stored in this bundle.
-- To build: JDK 17, the Android SDK (`ANDROID_HOME`), and the `reseam` CLI matching the plugin version in
+- For the *Full upgrade* patch: your **Steam copy of Cyto** on a Windows PC. The helper packs the `hd`, `wav` and
+  `Levels\iPad\4` folders from it into one file. Nothing from the game is stored in this bundle.
+- To build the bundle: JDK 17, the Android SDK (`ANDROID_HOME`), and the `reseam` CLI matching the plugin version in
   `settings.gradle.kts` (or run `reseam bundle init` and copy `apps/cyto/` into the new project).
 
 ## Build
@@ -25,38 +25,40 @@ reseam bundle keygen --out ~/.reseam/bundle-signing.key   # once
 
 ## Use
 
-```bash
-reseam patch Cyto.apk --bundle build/reseam/cyto-patches.reseam --trust <public key> \
-  --enable "HD textures"        --option "HD textures.hdFolder=/path/to/hd" \
-  --enable "WAV audio"          --option "WAV audio.wavFolder=/path/to/wav" \
-  --enable "World 4"            --option "World 4.levelsFolder=/path/to/4" \
-  --output cyto-patched.apk
+**1. Pack your game folders (Windows PC with Cyto on Steam).** Download `make-cyto-upgrade.ps1` from the
+[latest release](../../releases/latest) (it is attached to every release), then run it in PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\make-cyto-upgrade.ps1
 ```
 
-Or add the bundle in Reseam Manager and pick the folders on the phone.
+The `-ExecutionPolicy Bypass` is needed because Windows blocks downloaded scripts by default. The helper finds the game
+through Steam and writes `cyto-upgrade\cyto-upgrade.tar.gz` (about 90 MB) containing `hd`, `wav` and `Levels/iPad/4`.
+If it cannot find the game, add `-GameDir "D:\SteamLibrary\steamapps\common\Cyto"`. Use `-NoHd`, `-NoWav` or
+`-NoLevels` to leave a part out, and `-OutDir` to choose where the archive goes. Nothing in the game folder is changed.
+
+**2. Patch the APK.**
+
+```bash
+reseam patch Cyto.apk --bundle cyto-patches.reseam --trust <public key> \
+  --enable "Full upgrade (HD, WAV, World 4)" \
+  --option "Full upgrade (HD, WAV, World 4).upgradeFolder=C:\path\to\cyto-upgrade" \
+  --output Cyto-patched.apk
+```
+
+The *Upgrade folder* is the folder that contains `cyto-upgrade.tar.gz`, not the file itself. In Reseam Manager, copy
+that folder to the phone and pick it. Patching on a computer is the safer choice: the archive is read into memory in
+one piece, which a phone may not have room for.
 
 ## Patches
 
 <!-- patches:start -->
-
-### `com.room8.Cyto`
-
-| Patch | What it does |
-|---|---|
-| Fix purchase crashes | Stops the game crashing when it shows a purchase prompt, and disables the defunct Google Play billing setup. Purchases still do not work. |
-| HD textures | Loads the 2x hd folder instead of sd, at 2x scale. Needs the hd folder from your Cyto assets. |
-| Hide New World and Facebook cards | Removes the Coming Soon world card, the Join Cyto on Facebook card, and the Facebook popup after level 21. |
-| Modern Android support | Targets Android 14 and newer, lifts the Android 4.3 install cap, and fixes launch and notification crashes on current Android. |
-| Remove dead ad and analytics SDKs | Turns off Chartboost, Flurry and Facebook event logging. Their servers no longer exist and they can crash the game between levels. |
-| Story memories 4 and 5 | Turns the last two story slots into real memories that unlock at 240 and 340 memory fragments, with the original text. Memories now unlock at 15, 80, 140, 240 and 340. |
-| Use the whole screen | Hides the system bars with sticky immersive mode and draws into the notch or camera cutout. |
-| WAV audio | Loads the wav folder instead of m4a. Needs the wav folder from your Cyto assets. |
-| World 4 | Adds the fourth world, replacing the Coming Soon card, and installs your pack 4 level files. |
-
 <!-- patches:end -->
 
-The list above is generated from the built bundle on every release. These patches are **off by default** because they
-need a folder you choose: *HD textures*, *WAV audio* and *World 4*.
+The list above is generated from the built bundle on every release. *Full upgrade* is **off by default** because it
+needs the folder from the helper. It installs the HD textures, the WAV audio and World 4 together, and each part that
+is in the archive is applied (a World 4 only archive leaves the art and sound alone). Its *unlock* option sets how many
+memory fragments World 4 needs (default 140).
 
 ## Automation
 
@@ -97,5 +99,10 @@ patch if they differ, so a different build of the library is refused instead of 
   `redirectCalls` onto the private native methods, `pathOption` listing and reading files, and extension classes keeping
   their package names (the JNI fix depends on `com.room8.test.android.PurchaseManager` being unchanged).
 - Android 17 behaviour and the 32-bit-only native library are the same limits as the hand-built APKs.
+
+## Credits
+
+Patch code written by Claude (Anthropic). The project owner supplied the direction and the game assets. Cyto's Puzzle
+Adventure is by Room 8; this bundle contains none of its files.
 
 License: AGPL-3.0-or-later (from the template).

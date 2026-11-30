@@ -11,21 +11,11 @@
 
     <string name="fullscreen">Use the whole screen</string>
     <string name="fullscreen_description">Hides the system bars with sticky immersive mode and draws into the notch or camera cutout.</string>
+    <string name="full_upgrade">Full upgrade (HD, WAV, World 4)</string>
+    <string name="full_upgrade_description">Installs the 2x HD textures, the WAV audio and World 4 from one archive made by the desktop helper from your Steam copy of Cyto. Parts missing from the archive are skipped.</string>
+    <string name="upgrade_folder">Upgrade folder</string>
+    <string name="upgrade_folder_description">The folder with the cyto-upgrade.tar.gz file the helper wrote.</string>
 
-    <string name="hd_textures">HD textures</string>
-    <string name="hd_textures_description">Loads the 2x hd folder instead of sd, at 2x scale. Needs the hd folder from your Cyto assets.</string>
-    <string name="hd_folder">HD folder</string>
-    <string name="hd_folder_description">The hd folder with the 2x textures (it contains cyto.png).</string>
-
-    <string name="wav_audio">WAV audio</string>
-    <string name="wav_audio_description">Loads the wav folder instead of m4a. Needs the wav folder from your Cyto assets.</string>
-    <string name="wav_folder">WAV folder</string>
-    <string name="wav_folder_description">The wav folder with the sound files (it contains Bonus1.wav).</string>
-
-    <string name="world_4">World 4</string>
-    <string name="world_4_description">Adds the fourth world, replacing the Coming Soon card, and installs your pack 4 level files.</string>
-    <string name="levels_folder">Pack 4 levels folder</string>
-    <string name="levels_folder_description">The folder with the level_4_*.plist files.</string>
     <string name="unlock_fragments">Memory fragments to unlock World 4</string>
     <string name="unlock_fragments_description">How many memory fragments are needed to unlock the fourth world.</string>
 

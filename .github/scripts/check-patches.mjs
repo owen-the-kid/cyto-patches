@@ -8,9 +8,7 @@ const EXPECTED = [
 	'Use the whole screen',
 	'Story memories 4 and 5',
 	'Hide New World and Facebook cards',
-	'HD textures',
-	'WAV audio',
-	'World 4',
+	'Full upgrade (HD, WAV, World 4)',
 ];
 
 const { patches } = JSON.parse(readFileSync(process.argv[2], 'utf8'));
