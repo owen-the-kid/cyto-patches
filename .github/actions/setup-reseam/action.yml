@@ -21,7 +21,14 @@ runs:
           exit 1
         fi
         mkdir -p engine
-        curl -fsSL --retry 3 -o engine/reseam "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
+        # The CLI is published as an asset of each GitHub release of Reseam/reseam; the CDN is only a fallback.
+        if ! curl -fsSL --retry 3 -o engine/reseam "https://github.com/Reseam/reseam/releases/download/v$version/reseam-linux-x64"; then
+          echo "::warning::Download from GitHub failed, trying cdn.reseam.app"
+          curl -fsSL --retry 3 -o engine/reseam "https://cdn.reseam.app/engine/v$version/reseam-linux-x64" || {
+            echo "::error::Could not download Reseam CLI v$version. Check that the version in settings.gradle.kts is a released one: https://github.com/Reseam/reseam/releases"
+            exit 1
+          }
+        fi
         chmod +x engine/reseam
         echo "RESEAM_BIN=$GITHUB_WORKSPACE/engine/reseam" >> "$GITHUB_ENV"
-        echo "Installed Reseam CLI v$version"
+        engine/reseam --version

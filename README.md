@@ -14,7 +14,8 @@ World 4, the two extra story memories, and removal of the dead ad / Facebook bit
 - For the *Full upgrade* patch: your **Steam copy of Cyto** on a Windows PC. The helper packs the `hd`, `wav` and
   `Levels\iPad\4` folders from it into one file. Nothing from the game is stored in this bundle.
 - To build the bundle: JDK 17, the Android SDK (`ANDROID_HOME`), and the `reseam` CLI matching the plugin version in
-  `settings.gradle.kts` (or run `reseam bundle init` and copy `apps/cyto/` into the new project).
+  `settings.gradle.kts` (or run `reseam bundle init` and copy `apps/cyto/` into the new project). The CLI is a download
+  on the [Reseam releases page](https://github.com/Reseam/reseam/releases): `reseam-windows-x64.exe` or `reseam-linux-x64`.
 
 ## Build
 
