@@ -64,7 +64,7 @@ jobs:
             tag="$GITHUB_REF_NAME"
             echo "NEW_TAG=false" >> "$GITHUB_ENV"
           else
-            tag=$(.github/scripts/next-tag.sh "${BUMP:-patch}")
+            tag=$(bash .github/scripts/next-tag.sh "${BUMP:-patch}")
             echo "NEW_TAG=true" >> "$GITHUB_ENV"
           fi
           echo "TAG=$tag" >> "$GITHUB_ENV"
