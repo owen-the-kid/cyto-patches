@@ -96,35 +96,65 @@ private fun isArchive(name: String) = name.endsWith(".tar.gz", ignoreCase = true
  * and when nothing is found say what the folder does contain.
  */
 fun readUpgradeArchive(dir: OptionPath): UpgradeArchive {
+    // Try the expected filename directly before relying on directory listing.
+    // This also works around hosts where listContents() returns an empty list.
+    val directBytes = try {
+        dir.readFile(ARCHIVE_NAME)
+    } catch (e: Exception) {
+        null
+    }
+
+    if (directBytes != null) {
+        return UpgradeArchive(ARCHIVE_NAME, directBytes)
+    }
+
     val names = try {
         dir.listContents()
     } catch (e: Exception) {
         throw IllegalStateException(
-            "The Upgrade folder must be the FOLDER that holds $ARCHIVE_NAME, not the .tar.gz file itself. " +
-                "Choose the cyto-upgrade folder the helper made.",
+            "Cannot list the Upgrade folder. Choose the folder " +
+                "containing $ARCHIVE_NAME.",
             e,
         )
     }
 
     val direct = names.filter(::isArchive)
-    check(direct.size <= 1) { "Expected one .tar.gz in the Upgrade folder but found ${direct.size}: ${direct.joinToString()}." }
-    if (direct.size == 1) {
-        return UpgradeArchive(direct.single(), dir.readFile(direct.single()) ?: error("could not read ${direct.single()}"))
+    check(direct.size <= 1) {
+        "Expected one archive in the Upgrade folder but found " +
+            "${direct.size}: ${direct.joinToString()}."
     }
 
+    if (direct.size == 1) {
+        val name = direct.single()
+        return UpgradeArchive(
+            name,
+            dir.readFile(name) ?: error("Could not read $name"),
+        )
+    }
+
+    // Also support one-level nested folders.
     for (name in names) {
         val bytes = try {
             dir.readFile("$name/$ARCHIVE_NAME")
         } catch (e: Exception) {
             null
         }
-        if (bytes != null) return UpgradeArchive("$name/$ARCHIVE_NAME", bytes)
+
+        if (bytes != null) {
+            return UpgradeArchive("$name/$ARCHIVE_NAME", bytes)
+        }
     }
 
-    val contents = if (names.isEmpty()) "nothing" else names.take(12).joinToString() + if (names.size > 12) ", ..." else ""
+    val contents = if (names.isEmpty()) {
+        "nothing"
+    } else {
+        names.take(12).joinToString()
+    }
+
     error(
-        "No $ARCHIVE_NAME in the Upgrade folder. The folder contains: $contents. " +
-            "Put $ARCHIVE_NAME directly inside the folder you choose.",
+        "No $ARCHIVE_NAME in the Upgrade folder. " +
+            "The folder contains: $contents. " +
+            "Put $ARCHIVE_NAME directly inside the folder you choose."
     )
 }
 
