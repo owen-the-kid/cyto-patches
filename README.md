@@ -10,7 +10,7 @@ World 4, the two extra story memories, and removal of the dead ad / Facebook bit
 
 ## What you need
 
-- The **original Cyto APK** (`com.room8.Cyto`). A decompiler export is not an APK.
+- The [**original Cyto APK**](https://archive.org/details/cyto_s_puzzle_adventure_1_0_android_2_3_3) (`com.room8.Cyto`). A decompiler export is not an APK.
 - For the *Full upgrade* patch: your **Steam copy of Cyto** on a Windows PC. The helper packs the `hd`, `wav` and
   `Levels\iPad\4` folders from it into one file. Nothing from the game is stored in this bundle.
 - To build the bundle: JDK 17, the Android SDK (`ANDROID_HOME`), and the `reseam` CLI matching the plugin version in
@@ -54,6 +54,19 @@ one piece, which a phone may not have room for.
 ## Patches
 
 <!-- patches:start -->
+
+### `com.room8.Cyto`
+
+| Patch | What it does |
+|---|---|
+| Fix purchase crashes | Stops the game crashing when it shows a purchase prompt, and disables the defunct Google Play billing setup. Purchases still do not work. |
+| Full upgrade (HD, WAV, World 4) | Installs the 2x HD textures, the WAV audio and World 4 from one archive made by the desktop helper from your Steam copy of Cyto. Parts missing from the archive are skipped. |
+| Hide New World and Facebook cards | Removes the Coming Soon world card, the Join Cyto on Facebook card, and the Facebook popup after level 21. |
+| Modern Android support | Targets Android 14 and newer, lifts the Android 4.3 install cap, and fixes launch and notification crashes on current Android. |
+| Remove dead ad and analytics SDKs | Turns off Chartboost, Flurry and Facebook event logging. Their servers no longer exist and they can crash the game between levels. |
+| Story memories 4 and 5 | Turns the last two story slots into real memories that unlock at 240 and 340 memory fragments, with the original text. Memories now unlock at 15, 80, 140, 240 and 340. |
+| Use the whole screen | Hides the system bars with sticky immersive mode and draws into the notch or camera cutout. |
+
 <!-- patches:end -->
 
 The list above is generated from the built bundle on every release. *Full upgrade* is **off by default** because it
