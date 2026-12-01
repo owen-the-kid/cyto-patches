@@ -171,7 +171,10 @@ Write-Host ''
 Write-Host "Done: $archive  ($sizeMb MB, $($entries.Count) entries)"
 Write-Host "SHA-256: $hash"
 Write-Host ''
-Write-Host 'Next: patch the original Cyto APK with this folder as the Upgrade folder.'
+Write-Host 'Next: patch the original Cyto APK. Give the patcher this FOLDER as the Upgrade folder -'
+Write-Host '      the folder, not the .tar.gz file inside it:'
+Write-Host ('      {0}' -f $OutDir)
+Write-Host ''
 Write-Host '  reseam patch Cyto.apk --bundle cyto-patches.reseam --trust <public key> `'
 Write-Host '    --enable "Full upgrade (HD, WAV, World 4)" `'
 Write-Host ('    --option "Full upgrade (HD, WAV, World 4).upgradeFolder={0}" `' -f $OutDir)

@@ -1,6 +1,7 @@
 package app.cyto.patches
 
 import app.reseam.patch.FileScope
+import app.reseam.patch.OptionPath
 import app.reseam.patch.patch
 
 // Offsets are in the original armeabi-v7a libCyto.so. The resource search order is hard-coded there as
@@ -82,6 +83,27 @@ fun installUpgrade(files: FileScope, archive: ByteArray, unlockFragments: Long):
     return UpgradeResult(hd, wav, levels)
 }
 
+/**
+ * The name of the one .tar.gz inside the chosen folder. Reseam's folder options cannot take a single file, so
+ * pointing the option at the archive itself fails inside the engine; say what to do instead.
+ */
+fun findUpgradeArchive(dir: OptionPath): String {
+    val names = try {
+        dir.listContents()
+    } catch (e: Exception) {
+        throw IllegalStateException(
+            "The Upgrade folder must be the FOLDER that holds cyto-upgrade.tar.gz, not the .tar.gz file itself. " +
+                "Choose the cyto-upgrade folder the helper made.",
+            e,
+        )
+    }
+    val archives = names.filter { it.endsWith(".tar.gz", ignoreCase = true) || it.endsWith(".tgz", ignoreCase = true) }
+    check(archives.size == 1) {
+        "Expected exactly one .tar.gz in the Upgrade folder, found ${archives.size}. Choose the folder the helper wrote."
+    }
+    return archives.single()
+}
+
 val fullUpgrade = patch(CytoPatchStrings.fullUpgrade) {
     description(CytoPatchStrings.fullUpgradeDescription)
     compatibleWith(CYTO)
@@ -102,11 +124,8 @@ val fullUpgrade = patch(CytoPatchStrings.fullUpgrade) {
 
     execute {
         val dir = options[folder]
-        val archives = dir.listContents().filter { it.endsWith(".tar.gz", ignoreCase = true) || it.endsWith(".tgz", ignoreCase = true) }
-        check(archives.size == 1) {
-            "Expected exactly one .tar.gz in the chosen folder, found ${archives.size}. Pick the folder the helper wrote."
-        }
-        val archive = dir.readFile(archives.single()) ?: error("could not read ${archives.single()}")
+        val name = findUpgradeArchive(dir)
+        val archive = dir.readFile(name) ?: error("could not read $name")
         val result = installUpgrade(files, archive, options[unlock])
         log.info("Full upgrade: ${result.hd} HD files, ${result.wav} WAV files, ${result.levels} World 4 levels")
     }
