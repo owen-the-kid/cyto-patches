@@ -83,25 +83,49 @@ fun installUpgrade(files: FileScope, archive: ByteArray, unlockFragments: Long):
     return UpgradeResult(hd, wav, levels)
 }
 
+private const val ARCHIVE_NAME = "cyto-upgrade.tar.gz"
+
+class UpgradeArchive(val name: String, val bytes: ByteArray)
+
+private fun isArchive(name: String) = name.endsWith(".tar.gz", ignoreCase = true) || name.endsWith(".tgz", ignoreCase = true)
+
 /**
- * The name of the one .tar.gz inside the chosen folder. Reseam's folder options cannot take a single file, so
- * pointing the option at the archive itself fails inside the engine; say what to do instead.
+ * Finds and reads the archive the helper made. Reseam's folder options cannot take a single file, so pointing the
+ * option at the archive itself fails inside the engine; say what to do instead. Copying a folder with adb or a
+ * file manager often nests it one level deeper (cyto-upgrade/cyto-upgrade/cyto-upgrade.tar.gz), so look there too,
+ * and when nothing is found say what the folder does contain.
  */
-fun findUpgradeArchive(dir: OptionPath): String {
+fun readUpgradeArchive(dir: OptionPath): UpgradeArchive {
     val names = try {
         dir.listContents()
     } catch (e: Exception) {
         throw IllegalStateException(
-            "The Upgrade folder must be the FOLDER that holds cyto-upgrade.tar.gz, not the .tar.gz file itself. " +
+            "The Upgrade folder must be the FOLDER that holds $ARCHIVE_NAME, not the .tar.gz file itself. " +
                 "Choose the cyto-upgrade folder the helper made.",
             e,
         )
     }
-    val archives = names.filter { it.endsWith(".tar.gz", ignoreCase = true) || it.endsWith(".tgz", ignoreCase = true) }
-    check(archives.size == 1) {
-        "Expected exactly one .tar.gz in the Upgrade folder, found ${archives.size}. Choose the folder the helper wrote."
+
+    val direct = names.filter(::isArchive)
+    check(direct.size <= 1) { "Expected one .tar.gz in the Upgrade folder but found ${direct.size}: ${direct.joinToString()}." }
+    if (direct.size == 1) {
+        return UpgradeArchive(direct.single(), dir.readFile(direct.single()) ?: error("could not read ${direct.single()}"))
     }
-    return archives.single()
+
+    for (name in names) {
+        val bytes = try {
+            dir.readFile("$name/$ARCHIVE_NAME")
+        } catch (e: Exception) {
+            null
+        }
+        if (bytes != null) return UpgradeArchive("$name/$ARCHIVE_NAME", bytes)
+    }
+
+    val contents = if (names.isEmpty()) "nothing" else names.take(12).joinToString() + if (names.size > 12) ", ..." else ""
+    error(
+        "No $ARCHIVE_NAME in the Upgrade folder. The folder contains: $contents. " +
+            "Put $ARCHIVE_NAME directly inside the folder you choose.",
+    )
 }
 
 val fullUpgrade = patch(CytoPatchStrings.fullUpgrade) {
@@ -124,8 +148,7 @@ val fullUpgrade = patch(CytoPatchStrings.fullUpgrade) {
 
     execute {
         val dir = options[folder]
-        val name = findUpgradeArchive(dir)
-        val archive = dir.readFile(name) ?: error("could not read $name")
+        val archive = readUpgradeArchive(dir).also { log.info("Using ${it.name}") }.bytes
         val result = installUpgrade(files, archive, options[unlock])
         log.info("Full upgrade: ${result.hd} HD files, ${result.wav} WAV files, ${result.levels} World 4 levels")
     }

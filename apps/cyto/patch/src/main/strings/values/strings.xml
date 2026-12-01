@@ -14,7 +14,7 @@
     <string name="full_upgrade">Full upgrade (HD, WAV, World 4)</string>
     <string name="full_upgrade_description">Installs the 2x HD textures, the WAV audio and World 4 from one archive made by the desktop helper from your Steam copy of Cyto. Parts missing from the archive are skipped.</string>
     <string name="upgrade_folder">Upgrade folder</string>
-    <string name="upgrade_folder_description">The folder with the cyto-upgrade.tar.gz file the helper wrote.</string>
+    <string name="upgrade_folder_description">Type the full path of the folder that holds cyto-upgrade.tar.gz (the folder, not the file). Reseam Manager cannot browse for it, so on a phone the folder must be somewhere the Manager can read, such as /storage/emulated/0/Android/data/app.reseam.manager/files/cyto-upgrade.</string>
 
     <string name="unlock_fragments">Memory fragments to unlock World 4</string>
     <string name="unlock_fragments_description">How many memory fragments are needed to unlock the fourth world.</string>
